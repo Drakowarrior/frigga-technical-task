@@ -1,0 +1,43 @@
+.km-auth-wrap {
+  padding: var(--space-8) 0;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.km-auth-card {
+  width: 100%;
+  max-width: 440px;
+}
+
+.km-auth-title {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-1);
+}
+
+.km-auth-sub {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  margin-bottom: var(--space-5);
+}
+
+.km-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.km-auth-alert {
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-md);
+  background-color: var(--brick-soft);
+  border: 1px solid var(--brick);
+  color: var(--brick);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.km-auth-footer {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
