@@ -60,3 +60,13 @@ export async function fetchGroupActivity(groupId, params = {}) {
   const { data } = await http.get(`/groups/${groupId}/activity`, { params });
   return data.data;
 }
+
+export async function chatWithMunshi(groupId, payload) {
+  const { data } = await http.post(`/groups/${groupId}/assistant/chat`, payload);
+  return data.reply;
+}
+
+export async function parseExpenseWithMunshi(groupId, payload) {
+  const { data } = await http.post(`/groups/${groupId}/assistant/parse-expense`, payload);
+  return data.draft;
+}

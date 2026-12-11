@@ -1,12 +1,12 @@
 import './ui.css';
 
-const WARM_PALETTE = [
-  '#C8553D', // terracotta
-  '#5A7D60', // sage
-  '#B88424', // ochre mustard
-  '#7A5C4D', // warm umber
-  '#8C4A3E', // brick
-  '#4E6B66', // slate olive
+const ACCENT_PALETTE = [
+  '#4F46E5', // indigo primary (6.3:1 with #fff)
+  '#C62E34', // coral/owe accessible (5.4:1 with #fff)
+  '#0C7A5B', // mint/owed accessible (5.1:1 with #fff)
+  '#B45309', // sunshine amber accessible (5.0:1 with #fff)
+  '#0F766E', // deep teal (5.4:1 with #fff)
+  '#14172B', // ink (17.2:1 with #fff)
 ];
 
 function getInitials(name = '') {
@@ -21,7 +21,7 @@ function getColorForName(name = '') {
   for (let i = 0; i < name.length; i += 1) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
-  return WARM_PALETTE[Math.abs(hash) % WARM_PALETTE.length];
+  return ACCENT_PALETTE[Math.abs(hash) % ACCENT_PALETTE.length];
 }
 
 export function Avatar({ name = '', size = 34, className = '' }) {

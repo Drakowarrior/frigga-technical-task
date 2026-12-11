@@ -3,6 +3,7 @@ import { create, getOne, join, listMine } from '../controllers/group.controller.
 import * as expenseController from '../controllers/expense.controller.js';
 import * as settlementController from '../controllers/settlement.controller.js';
 import * as analyticsController from '../controllers/groupAnalytics.controller.js';
+import assistantRoutes from './assistant.routes.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { createGroupSchema, joinGroupSchema } from '../validators/group.validator.js';
@@ -86,5 +87,8 @@ router.get(
   validate(paginationQuerySchema, 'query'),
   analyticsController.activity
 );
+
+// Munshi AI assistant
+router.use('/:groupId/assistant', assistantRoutes);
 
 export default router;

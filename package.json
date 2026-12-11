@@ -17,7 +17,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "seed": "npm run seed --workspace=server"
+    "seed": "npm run seed --workspace=server",
+    "screenshots": "node client/scripts/capture-screenshots.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",

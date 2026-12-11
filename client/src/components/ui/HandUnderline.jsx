@@ -1,7 +1,7 @@
 /**
  * Subtle hand-drawn SVG underline for key headings.
  */
-export function HandUnderline({ color = 'var(--terracotta)', className = '' }) {
+export function HandUnderline({ color = 'var(--primary)', className = '' }) {
   return (
     <svg
       viewBox="0 0 220 14"

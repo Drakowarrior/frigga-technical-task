@@ -27,6 +27,7 @@
 }
 
 .km-split-tab {
+  min-height: 44px;
   padding: 0.45rem 0.6rem;
   font-family: var(--font-sans);
   font-size: var(--text-sm);
@@ -41,7 +42,7 @@
 .km-split-tab--active {
   background-color: var(--bg-surface);
   color: var(--ink);
-  box-shadow: 1px 1px 0 rgba(34, 32, 28, 0.12);
+  box-shadow: var(--shadow-sm);
 }
 
 .km-split-header {
@@ -60,18 +61,18 @@
 }
 
 .km-remaining-badge--ok {
-  background-color: var(--sage-soft);
-  color: var(--sage-text);
+  background-color: var(--owed-soft);
+  color: var(--owed-text);
 }
 
 .km-remaining-badge--warn {
-  background-color: var(--mustard-soft);
+  background-color: var(--sunshine-soft);
   color: var(--ink);
 }
 
 .km-remaining-badge--over {
-  background-color: var(--brick-soft);
-  color: var(--brick);
+  background-color: var(--owe-soft);
+  color: var(--owe-text);
 }
 
 .km-split-list {
@@ -81,7 +82,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: var(--space-3);
-  background-color: var(--bg-paper);
+  background-color: var(--bg-canvas);
 }
 
 .km-split-member {
@@ -102,11 +103,12 @@
 
 .km-split-num {
   width: 110px;
+  min-height: 44px;
   padding: 0.35rem 0.55rem;
   font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
   background-color: var(--bg-surface);
   color: var(--ink);
   text-align: right;
@@ -114,5 +116,6 @@
 
 .km-split-num:focus {
   outline: none;
-  border-color: var(--terracotta);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
 }

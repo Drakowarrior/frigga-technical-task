@@ -171,7 +171,7 @@ export function ExpenseModal({ open, onClose, members, currentUserId, initialExp
     <Modal open={open} onClose={onClose} title={isEditing ? 'Edit expense' : 'Add an expense'}>
       <form className="km-expense-form" onSubmit={handleSubmit} noValidate>
         {error && (
-          <div className="km-auth-alert" role="alert">
+          <div className="km-alert-error" role="alert">
             {error}
           </div>
         )}

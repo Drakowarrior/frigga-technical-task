@@ -1,0 +1,55 @@
+.km-graffiti {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.km-graffiti--landing {
+  opacity: 0.11;
+}
+
+.km-graffiti--auth {
+  opacity: 0.08;
+}
+
+.km-graffiti--app {
+  opacity: 0.06;
+}
+
+.km-doodle {
+  position: absolute;
+  display: block;
+}
+
+@keyframes km-drift-slow {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(6px, -8px, 0) rotate(2deg);
+  }
+  100% {
+    transform: translate3d(-4px, 6px, 0) rotate(-1.5deg);
+  }
+}
+
+.km-doodle--drift {
+  animation: km-drift-slow 20s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.km-doodle--drift-alt {
+  animation: km-drift-slow 25s ease-in-out infinite alternate-reverse;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .km-doodle--drift,
+  .km-doodle--drift-alt {
+    animation: none;
+    will-change: auto;
+  }
+}

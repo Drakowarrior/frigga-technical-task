@@ -29,9 +29,9 @@
 .km-auth-alert {
   padding: 0.7rem 0.9rem;
   border-radius: var(--radius-md);
-  background-color: var(--brick-soft);
-  border: 1px solid var(--brick);
-  color: var(--brick);
+  background-color: var(--owe-soft);
+  border: 1px solid var(--owe-text);
+  color: var(--owe-text);
   font-size: var(--text-sm);
   font-weight: 500;
 }

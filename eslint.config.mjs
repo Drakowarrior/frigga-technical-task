@@ -75,5 +75,13 @@ export default [
       },
     },
   },
+  {
+    files: ['client/scripts/**/*.mjs', 'client/vite.config.js'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
   prettierConfig,
 ];

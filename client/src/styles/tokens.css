@@ -1,38 +1,44 @@
 :root {
-  /* Warm paper & ink palette */
-  --bg-paper: #faf6f0;
-  --bg-surface: #fffdf9;
-  --bg-muted: #f2ebe0;
-  --bg-hover: #ebe2d3;
+  /* Surfaces & Ink */
+  --bg-canvas: #f7f9fc;
+  --bg-surface: #ffffff;
+  --bg-muted: #eef2f8;
+  --bg-hover: #e5eaf4;
 
-  --ink: #22201c;
-  --ink-muted: #5c564e;
-  --ink-subtle: #665e54;
+  --ink: #14172b;
+  --ink-muted: #5b6078;
+  --ink-subtle: #5b6078;
 
-  --border: #ddd4c6;
-  --border-strong: #bfb3a0;
+  --border: #e3e7f0;
+  --border-strong: #cbd3e4;
 
-  /* Brand & semantic accents */
-  --terracotta: #b94b34;
-  --terracotta-hover: #a13e29;
-  --terracotta-soft: #f9ebe7;
+  /* Brand & Accents */
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef2ff;
 
-  --mustard: #e0a93b;
-  --mustard-soft: #fcf4df;
+  --coral: #ff5d5d;
+  --sunshine: #ffc53d;
+  --sunshine-soft: #fff8e1;
+  --mint: #1fbf8f;
+  --mint-soft: #e6f9f3;
 
-  --sage: #6b8f71;
-  --sage-text: #3f6145;
-  --sage-soft: #eaf2eb;
+  /* Semantic Money Tokens (base + WCAG AA text variants on light surfaces) */
+  --owed: #12a37a;
+  --owed-text: #0c7a5b;
+  --owed-soft: #e7f8f2;
 
-  --brick: #b5483a;
-  --brick-soft: #fbece9;
+  --owe: #e5484d;
+  --owe-text: #c62e34;
+  --owe-soft: #fdecec;
 
   /* Typography */
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-hand: 'Caveat', cursive;
 
-  /* Type scale */
-  --text-xs: 0.75rem;
+  /* Type Scale (mobile-first: minimum 14px UI text on small screens) */
+  --text-xs: 0.875rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
@@ -40,7 +46,7 @@
   --text-2xl: 1.75rem;
   --text-3xl: 2.35rem;
 
-  /* Spacing */
+  /* Spacing Scale */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -50,14 +56,35 @@
   --space-8: 3rem;
   --space-10: 4rem;
 
-  /* Radii & Shadows */
-  --radius-sm: 5px;
-  --radius-md: 8px;
+  /* Radius Scale */
+  --radius-sm: 6px;
+  --radius-md: 10px;
   --radius-lg: 12px;
 
-  --shadow-paper: 2px 2px 0 rgba(34, 32, 28, 0.12);
-  --shadow-card: 3px 3px 0 rgba(34, 32, 28, 0.1);
-  --shadow-modal: 6px 6px 0 rgba(34, 32, 28, 0.16);
+  /* Soft Layered Shadows (indigo-tinted) */
+  --shadow-sm: 0 1px 2px rgba(20, 23, 43, 0.05), 0 2px 6px rgba(79, 70, 229, 0.06);
+  --shadow-card: 0 2px 4px rgba(20, 23, 43, 0.04), 0 8px 20px -4px rgba(79, 70, 229, 0.09);
+  --shadow-modal: 0 8px 16px rgba(20, 23, 43, 0.08), 0 24px 48px -12px rgba(79, 70, 229, 0.16);
 
-  --transition-fast: 150ms ease;
+  --transition-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Compatibility aliases for page stylesheets until Step 2 */
+  --bg-paper: var(--bg-canvas);
+  --terracotta: var(--primary);
+  --terracotta-hover: var(--primary-hover);
+  --terracotta-soft: var(--primary-soft);
+  --mustard: var(--sunshine);
+  --mustard-soft: var(--sunshine-soft);
+  --sage: var(--owed);
+  --sage-text: var(--owed-text);
+  --sage-soft: var(--owed-soft);
+  --brick: var(--owe-text);
+  --brick-soft: var(--owe-soft);
+  --shadow-paper: var(--shadow-sm);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --text-xs: 0.75rem;
+  }
 }

@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { useToast } from '../hooks/useToast.js';
 import { loginSchema } from '../validators/auth.schema.js';
-import { Button, Card, HandUnderline, Input } from '../components/ui/index.js';
+import { Button, Card, GraffitiBackground, HandUnderline, Input } from '../components/ui/index.js';
 import './AuthPages.css';
 
 export function LoginPage() {
@@ -57,52 +57,55 @@ export function LoginPage() {
   }
 
   return (
-    <main id="main-content" className="container km-auth-wrap">
-      <Card className="km-auth-card">
-        <h1 className="km-auth-title">
-          Sign in
-          <HandUnderline color="var(--mustard)" />
-        </h1>
-        <p className="km-auth-sub">Pick up right where your flat left off.</p>
-
-        <form className="km-auth-form" onSubmit={handleSubmit} noValidate>
-          {serverError && (
-            <div className="km-auth-alert" role="alert">
-              {serverError}
-            </div>
-          )}
-
-          <Input
-            label="Email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            placeholder="aarav@khatamate.in"
-            value={values.email}
-            onChange={handleChange}
-            error={fieldErrors.email}
-          />
-
-          <Input
-            label="Password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="Your password"
-            value={values.password}
-            onChange={handleChange}
-            error={fieldErrors.password}
-          />
-
-          <Button type="submit" fullWidth loading={submitting}>
+    <>
+      <GraffitiBackground variant="auth" />
+      <main id="main-content" className="container km-auth-wrap">
+        <Card className="km-auth-card">
+          <h1 className="km-auth-title">
             Sign in
-          </Button>
-        </form>
+            <HandUnderline color="var(--sunshine)" />
+          </h1>
+          <p className="km-auth-sub">Pick up right where your flat left off.</p>
 
-        <p className="km-auth-footer">
-          New to KhataMate? <Link to="/register">Create an account</Link>
-        </p>
-      </Card>
-    </main>
+          <form className="km-auth-form" onSubmit={handleSubmit} noValidate>
+            {serverError && (
+              <div className="km-auth-alert" role="alert">
+                {serverError}
+              </div>
+            )}
+
+            <Input
+              label="Email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="aarav@khatamate.in"
+              value={values.email}
+              onChange={handleChange}
+              error={fieldErrors.email}
+            />
+
+            <Input
+              label="Password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Your password"
+              value={values.password}
+              onChange={handleChange}
+              error={fieldErrors.password}
+            />
+
+            <Button type="submit" fullWidth loading={submitting}>
+              Sign in
+            </Button>
+          </form>
+
+          <p className="km-auth-footer">
+            New to KhataMate? <Link to="/register">Create an account</Link>
+          </p>
+        </Card>
+      </main>
+    </>
   );
 }

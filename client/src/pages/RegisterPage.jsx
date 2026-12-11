@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { useToast } from '../hooks/useToast.js';
 import { registerSchema } from '../validators/auth.schema.js';
-import { Button, Card, HandUnderline, Input } from '../components/ui/index.js';
+import { Button, Card, GraffitiBackground, HandUnderline, Input } from '../components/ui/index.js';
 import './AuthPages.css';
 
 export function RegisterPage() {
@@ -54,64 +54,67 @@ export function RegisterPage() {
   }
 
   return (
-    <main id="main-content" className="container km-auth-wrap">
-      <Card className="km-auth-card">
-        <h1 className="km-auth-title">
-          Create your account
-          <HandUnderline />
-        </h1>
-        <p className="km-auth-sub">Takes thirty seconds. No phonebook permissions.</p>
+    <>
+      <GraffitiBackground variant="auth" />
+      <main id="main-content" className="container km-auth-wrap">
+        <Card className="km-auth-card">
+          <h1 className="km-auth-title">
+            Create your account
+            <HandUnderline />
+          </h1>
+          <p className="km-auth-sub">Takes thirty seconds. No phonebook permissions.</p>
 
-        <form className="km-auth-form" onSubmit={handleSubmit} noValidate>
-          {serverError && (
-            <div className="km-auth-alert" role="alert">
-              {serverError}
-            </div>
-          )}
+          <form className="km-auth-form" onSubmit={handleSubmit} noValidate>
+            {serverError && (
+              <div className="km-auth-alert" role="alert">
+                {serverError}
+              </div>
+            )}
 
-          <Input
-            label="Full name"
-            name="name"
-            type="text"
-            autoComplete="name"
-            placeholder="Priya Nair"
-            value={values.name}
-            onChange={handleChange}
-            error={fieldErrors.name}
-          />
+            <Input
+              label="Full name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              placeholder="Priya Nair"
+              value={values.name}
+              onChange={handleChange}
+              error={fieldErrors.name}
+            />
 
-          <Input
-            label="Email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            placeholder="priya@khatamate.in"
-            value={values.email}
-            onChange={handleChange}
-            error={fieldErrors.email}
-          />
+            <Input
+              label="Email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="priya@khatamate.in"
+              value={values.email}
+              onChange={handleChange}
+              error={fieldErrors.email}
+            />
 
-          <Input
-            label="Password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            placeholder="At least 8 characters"
-            hint="Use 8+ characters so your flatmates can't guess it."
-            value={values.password}
-            onChange={handleChange}
-            error={fieldErrors.password}
-          />
+            <Input
+              label="Password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              hint="Use 8+ characters so your flatmates can't guess it."
+              value={values.password}
+              onChange={handleChange}
+              error={fieldErrors.password}
+            />
 
-          <Button type="submit" fullWidth loading={submitting}>
-            Create account
-          </Button>
-        </form>
+            <Button type="submit" fullWidth loading={submitting}>
+              Create account
+            </Button>
+          </form>
 
-        <p className="km-auth-footer">
-          Already have an account? <Link to="/login">Sign in</Link>
-        </p>
-      </Card>
-    </main>
+          <p className="km-auth-footer">
+            Already have an account? <Link to="/login">Sign in</Link>
+          </p>
+        </Card>
+      </main>
+    </>
   );
 }

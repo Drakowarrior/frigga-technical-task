@@ -2,6 +2,7 @@ export { Avatar } from './Avatar.jsx';
 export { Button } from './Button.jsx';
 export { Card } from './Card.jsx';
 export { EmptyState } from './EmptyState.jsx';
+export { GraffitiBackground } from './GraffitiBackground.jsx';
 export { HandUnderline } from './HandUnderline.jsx';
 export { Input } from './Input.jsx';
 export { Modal } from './Modal.jsx';

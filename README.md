@@ -3,13 +3,15 @@
 > Split bills with friends. See who owes whom. Settle up with the fewest payments.
 
 [![CI](https://github.com/Drakowarrior/frigga-technical-task/actions/workflows/ci.yml/badge.svg)](https://github.com/Drakowarrior/frigga-technical-task/actions/workflows/ci.yml)
-![Node](https://img.shields.io/badge/node-%3E%3D20-3F6145)
-![License: MIT](https://img.shields.io/badge/license-MIT-E0A93B)
-![Stack: MERN](https://img.shields.io/badge/stack-MERN-C8553D)
+![Node](https://img.shields.io/badge/node-%3E%3D20-0C7A5B)
+![License: MIT](https://img.shields.io/badge/license-MIT-FFC53D)
+![Stack: MERN](https://img.shields.io/badge/stack-MERN-4F46E5)
 
 [Live Demo](LIVE_URL) · [Demo Video](VIDEO_URL) · [Screenshots](#10-screenshots-and-demo)
 
 Built by **Karan Garg** as a technical task for **Frigga**.
+
+![KhataMate Landing Page](docs/screenshots/01-landing-desktop.png)
 
 ---
 
@@ -52,6 +54,7 @@ KhataMate keeps a shared ledger for each group in one place. Every expense is re
 - **Settlements:** One-click "Mark as paid" action that records a settlement between two members and updates balances immediately.
 - **Activity Feed:** Paginated, newest-first timeline per group covering group creation, member joins, expense additions/edits/deletions, and settlements.
 - **Monthly Category Summary:** Filterable `YYYY-MM` spending breakdown rendered with lightweight pure-CSS bars.
+- **Munshi AI Assistant:** Slide-in drawer (`Ask Munshi`) with handwritten-note chat bubbles, suggested prompt chips, `500`-char counter, and a **Quick add** mode that parses natural language into an editable expense draft (never auto-saved).
 - **UX & Accessibility:** Warm paper-and-ink design system (`Fraunces` + `DM Sans`), 360px mobile-first layout, skip-to-content link, keyboard-accessible modals and tabs, WCAG AA contrast, `prefers-reduced-motion` support, and loading/empty/error states on every data view.
 
 ### User Workflow
@@ -196,6 +199,8 @@ sequenceDiagram
 - **Zod on both client and server:** Client schemas give instant field-level feedback before a network call; server schemas enforce strict types on bodies, params, and queries as the security boundary.
 - **JWT in an `httpOnly` cookie:** Keeps tokens out of `localStorage` so XSS cannot exfiltrate credentials, paired with CORS `credentials: true` and `sameSite` cookie settings.
 - **Routes -> Controllers -> Services -> Models:** Controllers only unpack HTTP requests and send responses; business logic and pure math live in `services/` so they are testable without Express or HTTP.
+- **Why Munshi (LLM) never computes money:** All balance and split math is deterministic integer-paise arithmetic in `ledger.service.js`. Munshi receives pre-computed balances/summaries from existing services to answer questions accurately, and `parse-expense` only returns a Zod-validated draft (never writing to MongoDB automatically).
+- **Why `GROQ_API_KEY` stays on the server:** Calling Groq from Express keeps the API key out of client bundles, enforces per-user rate limiting (`20` req / `10` min), and ensures group membership and prompt-injection guardrails are applied server-side.
 
 ---
 
@@ -236,6 +241,8 @@ Edit `server/.env` to set your `MONGODB_URI` and a strong `JWT_SECRET`.
 | `JWT_SECRET`     | Yes (min 16 chars)                   | `replace-with-a-secure-random-secret` | Signing key for JWT auth cookies                   |
 | `JWT_EXPIRES_IN` | No (default `7d`)                    | `7d`                                  | JWT expiration duration                            |
 | `CORS_ORIGIN`    | No (default `http://localhost:5173`) | `http://localhost:5173`               | Comma-separated allowed frontend origins           |
+| `GROQ_API_KEY`   | Optional (for Munshi AI)             | `gsk_...`                             | Server-side Groq API key (`503` on AI if missing)  |
+| `GROQ_MODEL`     | No (default `openai/gpt-oss-20b`)    | `openai/gpt-oss-20b`                  | Groq chat completion model ID                      |
 
 #### Client (`client/.env`)
 
@@ -281,26 +288,28 @@ npm run build --workspace=client
 
 ## 8. API Reference
 
-| Method   | Endpoint                                   | Auth Required | Description                                               |
-| -------- | ------------------------------------------ | ------------- | --------------------------------------------------------- |
-| `GET`    | `/api/health`                              | No            | Server uptime and MongoDB connection state                |
-| `POST`   | `/api/auth/register`                       | No            | Register a user and set `httpOnly` JWT cookie             |
-| `POST`   | `/api/auth/login`                          | No            | Authenticate user and set `httpOnly` JWT cookie           |
-| `POST`   | `/api/auth/logout`                         | No            | Clear the auth cookie                                     |
-| `GET`    | `/api/auth/me`                             | Yes           | Return the currently authenticated user                   |
-| `POST`   | `/api/groups`                              | Yes           | Create a new group with a unique 6-char invite code       |
-| `POST`   | `/api/groups/join`                         | Yes           | Join a group by `inviteCode`                              |
-| `GET`    | `/api/groups`                              | Yes           | List user's groups with batched `myNetPaise`              |
-| `GET`    | `/api/groups/:groupId`                     | Yes (Member)  | Get group details and populated members                   |
-| `POST`   | `/api/groups/:groupId/expenses`            | Yes (Member)  | Add an expense (`equal`, `exact`, or `percentage`)        |
-| `GET`    | `/api/groups/:groupId/expenses`            | Yes (Member)  | List group expenses (supports `?category=&page=&limit=`)  |
-| `PATCH`  | `/api/groups/:groupId/expenses/:expenseId` | Yes (Creator) | Edit an expense (creator only)                            |
-| `DELETE` | `/api/groups/:groupId/expenses/:expenseId` | Yes (Creator) | Delete an expense (creator only)                          |
-| `POST`   | `/api/groups/:groupId/settlements`         | Yes (Member)  | Record a payment between two group members                |
-| `GET`    | `/api/groups/:groupId/settlements`         | Yes (Member)  | List recorded settlements                                 |
-| `GET`    | `/api/groups/:groupId/balances`            | Yes (Member)  | Per-member net balances and `simplifiedDebts`             |
-| `GET`    | `/api/groups/:groupId/summary`             | Yes (Member)  | Monthly spending breakdown by category (`?month=YYYY-MM`) |
-| `GET`    | `/api/groups/:groupId/activity`            | Yes (Member)  | Paginated group activity feed (`?page=&limit=`)           |
+| Method   | Endpoint                                       | Auth Required | Description                                                |
+| -------- | ---------------------------------------------- | ------------- | ---------------------------------------------------------- |
+| `GET`    | `/api/health`                                  | No            | Server uptime and MongoDB connection state                 |
+| `POST`   | `/api/auth/register`                           | No            | Register a user and set `httpOnly` JWT cookie              |
+| `POST`   | `/api/auth/login`                              | No            | Authenticate user and set `httpOnly` JWT cookie            |
+| `POST`   | `/api/auth/logout`                             | No            | Clear the auth cookie                                      |
+| `GET`    | `/api/auth/me`                                 | Yes           | Return the currently authenticated user                    |
+| `POST`   | `/api/groups`                                  | Yes           | Create a new group with a unique 6-char invite code        |
+| `POST`   | `/api/groups/join`                             | Yes           | Join a group by `inviteCode`                               |
+| `GET`    | `/api/groups`                                  | Yes           | List user's groups with batched `myNetPaise`               |
+| `GET`    | `/api/groups/:groupId`                         | Yes (Member)  | Get group details and populated members                    |
+| `POST`   | `/api/groups/:groupId/expenses`                | Yes (Member)  | Add an expense (`equal`, `exact`, or `percentage`)         |
+| `GET`    | `/api/groups/:groupId/expenses`                | Yes (Member)  | List group expenses (supports `?category=&page=&limit=`)   |
+| `PATCH`  | `/api/groups/:groupId/expenses/:expenseId`     | Yes (Creator) | Edit an expense (creator only)                             |
+| `DELETE` | `/api/groups/:groupId/expenses/:expenseId`     | Yes (Creator) | Delete an expense (creator only)                           |
+| `POST`   | `/api/groups/:groupId/settlements`             | Yes (Member)  | Record a payment between two group members                 |
+| `GET`    | `/api/groups/:groupId/settlements`             | Yes (Member)  | List recorded settlements                                  |
+| `GET`    | `/api/groups/:groupId/balances`                | Yes (Member)  | Per-member net balances and `simplifiedDebts`              |
+| `GET`    | `/api/groups/:groupId/summary`                 | Yes (Member)  | Monthly spending breakdown by category (`?month=YYYY-MM`)  |
+| `GET`    | `/api/groups/:groupId/activity`                | Yes (Member)  | Paginated group activity feed (`?page=&limit=`)            |
+| `POST`   | `/api/groups/:groupId/assistant/chat`          | Yes (Member)  | Ask Munshi about group expenses, balances & summary        |
+| `POST`   | `/api/groups/:groupId/assistant/parse-expense` | Yes (Member)  | Parse natural-language text into a validated expense draft |
 
 ### Sample Request & Response: Create Expense
 
@@ -347,32 +356,52 @@ npm run build --workspace=client
 
 - **Server unit tests (`server/tests/ledger.unit.test.js`):** Covers `computeSplits` (100/3 and 10/3 rounding, single member, exact validation, Hamilton percentage rounding), `computeBalances` (zero-sum invariant, settlements), and `simplifyDebts` (settled state, circular debts, asymmetric circular debts, multi-party simplification).
 - **Server integration tests (`auth.test.js`, `group.test.js`, `expense-settlement.test.js`):** Runs against `mongodb-memory-server` via Supertest, testing registration/login/logout/me, duplicate emails, wrong passwords, invite codes, non-member 403s, creator-only edit/delete, settlements, live balances, monthly summaries, and activity pagination.
-- **Client component tests (`MoneyText.test.jsx`, `ProtectedRoute.test.jsx`, `ExpenseModal.test.jsx`):** Uses Vitest + React Testing Library to verify paise-to-INR formatting, auth route guards, and live split-allocation validation.
+- **Client component tests (`MoneyText.test.jsx`, `ProtectedRoute.test.jsx`, `ExpenseModal.test.jsx`, `MunshiDrawer.test.jsx`):** Uses Vitest + React Testing Library to verify paise-to-INR formatting, auth route guards, live split-allocation validation, and Munshi chat/quick-add flows.
 
 ```bash
 npm test
 ```
 
-**Verified test counts:**
+### Quality Checklist
 
-- **Server (`npm run test:server`):** 4 suites passed, **33/33 tests passed**.
-- **Client (`npm run test:client`):** 3 files passed, **8/8 tests passed**.
+- [![CI](https://github.com/Drakowarrior/frigga-technical-task/actions/workflows/ci.yml/badge.svg)](https://github.com/Drakowarrior/frigga-technical-task/actions/workflows/ci.yml)
+- **Server Tests (`npm run test:server`):** 5 suites passed, **40/40 tests passed**
+- **Client Tests (`npm run test:client`):** 4 files passed, **12/12 tests passed**
+- **ESLint (`npm run lint`):** 0 errors, 0 warnings
+- **Prettier (`npm run format:check`):** All matched files formatted
+- **Production Build (`npm run build --workspace=client`):** Vite build succeeded
+
+### Responsive and Browser Support
+
+Audited with Playwright (`node client/scripts/responsive-audit.mjs`) across **10 viewports**: `320x568`, `360x740`, `390x844`, `430x932`, `768x1024`, `1024x768`, `1280x800`, `1440x900`, `1920x1080`, `2560x1440`.
+
+- **Chromium (Playwright):** 10/10 viewports passed (**0 issues** — 0 horizontal overflows, 0 tap targets `< 44px`, 0 inputs `< 16px`, 0 mobile text `< 14px`).
+- **WebKit / Safari (Playwright):** 4/4 key viewports (`320x568`, `360x740`, `768x1024`, `1280x800`) passed (**0 issues**).
+- **Firefox (Playwright):** Skipped in this macOS environment due to Playwright `firefox-1586` Nightly profile launch error (`Could not find profile folder`).
+- **Accessibility & Lighthouse:** Live Chrome Lighthouse was not run in this environment because Chrome remote debugging was not active; automated checks verified `>= 44px` tap targets, `16px` mobile inputs, WCAG AA contrast tokens, `prefers-reduced-motion` support, focus traps in modals/drawers, and `aria-live` announcements.
 
 ---
 
 ## 10. Screenshots and Demo
 
-- **Demo Video:** [Watch walkthrough](VIDEO_URL)
+- **Demo Recording:** [Local walkthrough (WebM)](docs/demo/khatamate-demo.webm) · [Hosted Demo Video](VIDEO_URL) (login -> add expense -> view balances -> settle up)
 
-| Screen               | Preview                                                     |
-| -------------------- | ----------------------------------------------------------- |
-| Landing Page         | ![Landing page](docs/screenshots/01-landing.png)            |
-| Groups Dashboard     | ![Dashboard](docs/screenshots/02-dashboard.png)             |
-| Group Expenses       | ![Group expenses](docs/screenshots/03-expenses.png)         |
-| Add Expense Modal    | ![Add expense modal](docs/screenshots/04-add-expense.png)   |
-| Balances & Settle-Up | ![Balances and settle-up](docs/screenshots/05-balances.png) |
-| Activity Feed        | ![Activity feed](docs/screenshots/06-activity.png)          |
-| Mobile View (360px)  | ![Mobile view](docs/screenshots/07-mobile.png)              |
+### Desktop Gallery (1440x900)
+
+| View                                                                                | Screenshot                                                                   |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **Groups Dashboard** — Summary strip (`You are owed / You owe / Net`) & group cards | ![Dashboard desktop](docs/screenshots/02-dashboard-desktop.png)              |
+| **Group Expenses** — Date-grouped bills with category tags & creator-only actions   | ![Group expenses desktop](docs/screenshots/03-group-expenses-desktop.png)    |
+| **Add Expense Modal** — Percent split with live `"5% remaining"` indicator          | ![Add expense modal](docs/screenshots/04-add-expense-modal-desktop.png)      |
+| **Balances & Settle-Up** — Per-member bars, simplified transfers & monthly summary  | ![Balances and settle-up](docs/screenshots/05-balances-settleup-desktop.png) |
+| **Activity Feed** — Newest-first chronological ledger timeline                      | ![Activity feed](docs/screenshots/06-activity-feed-desktop.png)              |
+| **Munshi AI Assistant** — Answering `"Who owes me money?"` from group data          | ![Munshi chat](docs/screenshots/07-munshi-chat-desktop.png)                  |
+
+### Works on Every Screen (Mobile 390x844 & Tablet 768x1024)
+
+| Mobile Landing (390x844)                                  | Mobile Group (390x844)                                | Mobile Add Expense (390x844)                                      | Tablet Balances (768x1024)                     |
+| --------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------- |
+| ![Landing mobile](docs/screenshots/08-landing-mobile.png) | ![Group mobile](docs/screenshots/09-group-mobile.png) | ![Add expense mobile](docs/screenshots/10-add-expense-mobile.png) | ![Tablet view](docs/screenshots/11-tablet.png) |
 
 ---
 
