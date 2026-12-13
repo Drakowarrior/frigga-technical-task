@@ -365,7 +365,7 @@ npm test
 ### Quality Checklist
 
 - [![CI](https://github.com/Drakowarrior/frigga-technical-task/actions/workflows/ci.yml/badge.svg)](https://github.com/Drakowarrior/frigga-technical-task/actions/workflows/ci.yml)
-- **Server Tests (`npm run test:server`):** 5 suites passed, **40/40 tests passed**
+- **Server Tests (`npm run test:server`):** 5 suites passed, **41/41 tests passed**
 - **Client Tests (`npm run test:client`):** 4 files passed, **12/12 tests passed**
 - **ESLint (`npm run lint`):** 0 errors, 0 warnings
 - **Prettier (`npm run format:check`):** All matched files formatted

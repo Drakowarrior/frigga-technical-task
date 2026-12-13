@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export const MAX_AMOUNT_PAISE = 1_000_000_000; // Rs 1,00,00,000 cap (safe integer)
+
 export const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ID format');
 
 export const groupIdParamSchema = z.object({

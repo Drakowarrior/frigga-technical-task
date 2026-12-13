@@ -17,6 +17,10 @@ export async function createSettlement({ groupId, user, data }) {
     throw new AppError('Both payer and recipient must be members of the group', 400);
   }
 
+  if (String(data.from) !== String(user._id) && String(data.to) !== String(user._id)) {
+    throw new AppError('You can only record settlements you are involved in', 403);
+  }
+
   const settlement = await Settlement.create({
     group: group._id,
     from: data.from,

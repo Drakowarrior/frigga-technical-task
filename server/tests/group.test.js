@@ -135,4 +135,35 @@ describe('Groups API (/api/groups)', () => {
     expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);
   });
+
+  it('computes aggregated myNetPaise in GET /api/groups after expenses and settlements', async () => {
+    const { agent: aaravAgent, user: aarav } = await createAuthenticatedAgent(aaravData);
+    const { agent: priyaAgent, user: priya } = await createAuthenticatedAgent(priyaData);
+
+    const createRes = await aaravAgent.post('/api/groups').send({ name: 'Flat 101' });
+    const group = createRes.body.data.group;
+    await priyaAgent.post('/api/groups/join').send({ inviteCode: group.inviteCode });
+
+    await aaravAgent.post(`/api/groups/${group._id}/expenses`).send({
+      title: 'Wifi',
+      amount: 10000,
+      paidBy: aarav._id,
+      category: 'Wifi',
+      splitType: 'equal',
+    });
+
+    await priyaAgent.post(`/api/groups/${group._id}/settlements`).send({
+      from: priya._id,
+      to: aarav._id,
+      amount: 2000,
+    });
+
+    const aaravList = await aaravAgent.get('/api/groups');
+    expect(aaravList.status).toBe(200);
+    expect(aaravList.body.data.groups[0].myNetPaise).toBe(3000);
+
+    const priyaList = await priyaAgent.get('/api/groups');
+    expect(priyaList.status).toBe(200);
+    expect(priyaList.body.data.groups[0].myNetPaise).toBe(-3000);
+  });
 });

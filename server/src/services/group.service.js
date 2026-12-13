@@ -87,46 +87,46 @@ export async function listMyGroups(userId) {
   }
 
   const groupIds = groups.map((g) => g._id);
-  const uid = String(userId);
+  const userObjId = new mongoose.Types.ObjectId(userId);
 
-  const [expenses, settlements] = await Promise.all([
-    Expense.find({ group: { $in: groupIds } })
-      .select('group amount paidBy splits')
-      .lean(),
-    Settlement.find({ group: { $in: groupIds } })
-      .select('group from to amount')
-      .lean(),
+  const [paidRows, owedRows, settleFromRows, settleToRows] = await Promise.all([
+    Expense.aggregate([
+      { $match: { group: { $in: groupIds }, paidBy: userObjId } },
+      { $group: { _id: '$group', total: { $sum: '$amount' } } },
+    ]),
+    Expense.aggregate([
+      { $match: { group: { $in: groupIds }, 'splits.user': userObjId } },
+      { $unwind: '$splits' },
+      { $match: { 'splits.user': userObjId } },
+      { $group: { _id: '$group', total: { $sum: '$splits.amount' } } },
+    ]),
+    Settlement.aggregate([
+      { $match: { group: { $in: groupIds }, from: userObjId } },
+      { $group: { _id: '$group', total: { $sum: '$amount' } } },
+    ]),
+    Settlement.aggregate([
+      { $match: { group: { $in: groupIds }, to: userObjId } },
+      { $group: { _id: '$group', total: { $sum: '$amount' } } },
+    ]),
   ]);
 
-  const netByGroup = new Map();
-  for (const gId of groupIds) {
-    netByGroup.set(String(gId), 0);
-  }
+  const netByGroup = new Map(groupIds.map((gId) => [String(gId), 0]));
 
-  for (const exp of expenses) {
-    const gKey = String(exp.group);
-    let delta = netByGroup.get(gKey) || 0;
-    if (String(exp.paidBy) === uid) {
-      delta += exp.amount;
-    }
-    for (const s of exp.splits || []) {
-      if (String(s.user) === uid) {
-        delta -= s.amount;
-      }
-    }
-    netByGroup.set(gKey, delta);
+  for (const row of paidRows) {
+    const key = String(row._id);
+    netByGroup.set(key, (netByGroup.get(key) || 0) + row.total);
   }
-
-  for (const st of settlements) {
-    const gKey = String(st.group);
-    let delta = netByGroup.get(gKey) || 0;
-    if (String(st.from) === uid) {
-      delta += st.amount;
-    }
-    if (String(st.to) === uid) {
-      delta -= st.amount;
-    }
-    netByGroup.set(gKey, delta);
+  for (const row of owedRows) {
+    const key = String(row._id);
+    netByGroup.set(key, (netByGroup.get(key) || 0) - row.total);
+  }
+  for (const row of settleFromRows) {
+    const key = String(row._id);
+    netByGroup.set(key, (netByGroup.get(key) || 0) + row.total);
+  }
+  for (const row of settleToRows) {
+    const key = String(row._id);
+    netByGroup.set(key, (netByGroup.get(key) || 0) - row.total);
   }
 
   return groups.map((g) => ({

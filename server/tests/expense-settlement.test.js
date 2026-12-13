@@ -100,6 +100,17 @@ describe('Expenses, Settlements, Balances, Summary & Activity APIs', () => {
     expect(listRes.status).toBe(200);
     expect(listRes.body.data.expenses).toHaveLength(1);
     expect(listRes.body.data.expenses[0].title).toBe('BigBasket Groceries');
+
+    // Reject amounts exceeding MAX_AMOUNT_PAISE (unsafe / absurd amounts)
+    const hugeRes = await aarav.agent.post(`/api/groups/${group._id}/expenses`).send({
+      title: 'Overflow Bill',
+      amount: 10_000_000_000,
+      paidBy: aarav.user._id,
+      category: 'Other',
+      splitType: 'equal',
+    });
+    expect(hugeRes.status).toBe(400);
+    expect(hugeRes.body.success).toBe(false);
   });
 
   it('enforces creator-only edit and delete on expenses', async () => {
@@ -173,6 +184,14 @@ describe('Expenses, Settlements, Balances, Summary & Activity APIs', () => {
       amount: 5000,
     });
     expect(selfSettle.status).toBe(400);
+
+    // Third-party settlement forged by another member rejected with 403
+    const forgedSettle = await rohan.agent.post(`/api/groups/${group._id}/settlements`).send({
+      from: priya.user._id,
+      to: aarav.user._id,
+      amount: 5000,
+    });
+    expect(forgedSettle.status).toBe(403);
 
     const balAfter = await rohan.agent.get(`/api/groups/${group._id}/balances`);
     expect(balAfter.status).toBe(200);

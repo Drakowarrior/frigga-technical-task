@@ -1,18 +1,54 @@
 import mongoose from 'mongoose';
 import { Activity, Expense, Settlement } from '../models/index.js';
 import { getGroupByIdForMember } from './group.service.js';
-import { computeBalances, simplifyDebts } from './ledger.service.js';
+import { simplifyDebts } from './ledger.service.js';
 
 export async function getGroupBalances({ groupId, userId }) {
   const group = await getGroupByIdForMember(groupId, userId);
+  const groupObjId = group._id;
 
-  const [expenses, settlements] = await Promise.all([
-    Expense.find({ group: group._id }).select('amount paidBy splits').lean(),
-    Settlement.find({ group: group._id }).select('from to amount').lean(),
+  const [paidRows, owedRows, settleFromRows, settleToRows] = await Promise.all([
+    Expense.aggregate([
+      { $match: { group: groupObjId } },
+      { $group: { _id: '$paidBy', total: { $sum: '$amount' } } },
+    ]),
+    Expense.aggregate([
+      { $match: { group: groupObjId } },
+      { $unwind: '$splits' },
+      { $group: { _id: '$splits.user', total: { $sum: '$splits.amount' } } },
+    ]),
+    Settlement.aggregate([
+      { $match: { group: groupObjId } },
+      { $group: { _id: '$from', total: { $sum: '$amount' } } },
+    ]),
+    Settlement.aggregate([
+      { $match: { group: groupObjId } },
+      { $group: { _id: '$to', total: { $sum: '$amount' } } },
+    ]),
   ]);
 
-  const memberIds = group.members.map((m) => String(m._id));
-  const netMap = computeBalances({ memberIds, expenses, settlements });
+  const netMap = {};
+  for (const m of group.members) {
+    netMap[String(m._id)] = 0;
+  }
+
+  for (const row of paidRows) {
+    const id = String(row._id);
+    if (id in netMap) netMap[id] += row.total;
+  }
+  for (const row of owedRows) {
+    const id = String(row._id);
+    if (id in netMap) netMap[id] -= row.total;
+  }
+  for (const row of settleFromRows) {
+    const id = String(row._id);
+    if (id in netMap) netMap[id] += row.total;
+  }
+  for (const row of settleToRows) {
+    const id = String(row._id);
+    if (id in netMap) netMap[id] -= row.total;
+  }
+
   const rawDebts = simplifyDebts(netMap);
 
   const userMap = new Map(

@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import { EXPENSE_CATEGORIES, SPLIT_TYPES } from '../models/Expense.js';
-import { objectIdSchema } from './common.validator.js';
+import { MAX_AMOUNT_PAISE, objectIdSchema } from './common.validator.js';
 
 const splitInputSchema = z.object({
   user: objectIdSchema,
-  amount: z.number().int().min(0).optional(),
+  amount: z.number().int().min(0).max(MAX_AMOUNT_PAISE).optional(),
   percentage: z.number().min(0).max(100).optional(),
 });
 
@@ -17,7 +17,8 @@ export const createExpenseSchema = z.object({
   amount: z
     .number({ required_error: 'Amount in paise is required' })
     .int('Amount must be an integer in paise')
-    .min(1, 'Amount must be at least 1 paise'),
+    .min(1, 'Amount must be at least 1 paise')
+    .max(MAX_AMOUNT_PAISE, 'Amount cannot exceed ₹1,00,00,000'),
   paidBy: objectIdSchema,
   category: z.enum(EXPENSE_CATEGORIES).default('Other'),
   date: z.coerce.date().optional(),
@@ -39,6 +40,7 @@ export const updateExpenseSchema = z
       .number()
       .int('Amount must be an integer in paise')
       .min(1, 'Amount must be at least 1 paise')
+      .max(MAX_AMOUNT_PAISE, 'Amount cannot exceed ₹1,00,00,000')
       .optional(),
     paidBy: objectIdSchema.optional(),
     category: z.enum(EXPENSE_CATEGORIES).optional(),
