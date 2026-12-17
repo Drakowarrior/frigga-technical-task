@@ -28,6 +28,32 @@ describe('Ledger Algorithms Unit Tests', () => {
       expect(splits.map((s) => s.amount)).toEqual([4, 3, 3]);
     });
 
+    it('splits 1 paise equally 3 ways without losing the total', () => {
+      const splits = computeSplits({
+        amount: 1,
+        splitType: 'equal',
+        participants: ['a', 'b', 'c'],
+      });
+
+      expect(splits.map((s) => s.amount)).toEqual([1, 0, 0]);
+      expect(splits.reduce((sum, s) => sum + s.amount, 0)).toBe(1);
+    });
+
+    it('splits a very large paise amount equally without losing the total', () => {
+      const splits = computeSplits({
+        amount: 1_000_000_000_001,
+        splitType: 'equal',
+        participants: ['a', 'b', 'c'],
+      });
+
+      expect(splits.map((s) => s.amount)).toEqual([
+        333_333_333_334,
+        333_333_333_334,
+        333_333_333_333,
+      ]);
+      expect(splits.reduce((sum, s) => sum + s.amount, 0)).toBe(1_000_000_000_001);
+    });
+
     it('handles single-member equal split', () => {
       const splits = computeSplits({
         amount: 4550,
@@ -35,6 +61,15 @@ describe('Ledger Algorithms Unit Tests', () => {
         participants: ['only-user'],
       });
       expect(splits).toEqual([{ user: 'only-user', amount: 4550 }]);
+    });
+
+    it('rejects equal splits without participants', () => {
+      expect(() =>
+        computeSplits({
+          amount: 100,
+          splitType: 'equal',
+        })
+      ).toThrow(/at least one participant/i);
     });
 
     it('validates exact splits and rejects mismatched sums', () => {
@@ -63,6 +98,48 @@ describe('Ledger Algorithms Unit Tests', () => {
       ).toThrow(/must add up/i);
     });
 
+    it('rejects exact splits without entries', () => {
+      expect(() =>
+        computeSplits({
+          amount: 500,
+          splitType: 'exact',
+        })
+      ).toThrow(/split entries are required/i);
+    });
+
+    it('rejects duplicate users in exact splits', () => {
+      expect(() =>
+        computeSplits({
+          amount: 500,
+          splitType: 'exact',
+          splits: [
+            { user: 'u1', amount: 250 },
+            { user: 'u1', amount: 250 },
+          ],
+        })
+      ).toThrow(/duplicate/i);
+    });
+
+    it.each([-1, 1.5])('rejects invalid exact split amounts (%s)', (amount) => {
+      expect(() =>
+        computeSplits({
+          amount: 500,
+          splitType: 'exact',
+          splits: [{ user: 'u1', amount }],
+        })
+      ).toThrow(/non-negative integer/i);
+    });
+
+    it('handles a single-member exact split', () => {
+      const splits = computeSplits({
+        amount: 4550,
+        splitType: 'exact',
+        splits: [{ user: 'only-user', amount: 4550 }],
+      });
+
+      expect(splits).toEqual([{ user: 'only-user', amount: 4550 }]);
+    });
+
     it('computes percentage splits with largest-remainder rounding so total always matches', () => {
       const splits = computeSplits({
         amount: 100,
@@ -79,6 +156,38 @@ describe('Ledger Algorithms Unit Tests', () => {
       expect(splits.find((s) => s.user === 'u3').amount).toBe(34);
     });
 
+    it('handles a single-member percentage split', () => {
+      const splits = computeSplits({
+        amount: 4550,
+        splitType: 'percentage',
+        splits: [{ user: 'only-user', percentage: 100 }],
+      });
+
+      expect(splits).toEqual([{ user: 'only-user', amount: 4550, percentage: 100 }]);
+    });
+
+    it('accepts percentage totals within the floating-point tolerance', () => {
+      const splits = computeSplits({
+        amount: 1000,
+        splitType: 'percentage',
+        splits: [
+          { user: 'u1', percentage: 50.0000005 },
+          { user: 'u2', percentage: 50 },
+        ],
+      });
+
+      expect(splits.reduce((sum, s) => sum + s.amount, 0)).toBe(1000);
+    });
+
+    it('rejects percentage splits without entries', () => {
+      expect(() =>
+        computeSplits({
+          amount: 1000,
+          splitType: 'percentage',
+        })
+      ).toThrow(/split entries are required/i);
+    });
+
     it('rejects percentage splits not adding up to 100%', () => {
       expect(() =>
         computeSplits({
@@ -90,6 +199,29 @@ describe('Ledger Algorithms Unit Tests', () => {
           ],
         })
       ).toThrow(/100%/);
+    });
+
+    it('rejects duplicate users in percentage splits', () => {
+      expect(() =>
+        computeSplits({
+          amount: 1000,
+          splitType: 'percentage',
+          splits: [
+            { user: 'u1', percentage: 50 },
+            { user: 'u1', percentage: 50 },
+          ],
+        })
+      ).toThrow(/duplicate/i);
+    });
+
+    it.each([-1, '50'])('rejects invalid split percentages (%s)', (percentage) => {
+      expect(() =>
+        computeSplits({
+          amount: 1000,
+          splitType: 'percentage',
+          splits: [{ user: 'u1', percentage }],
+        })
+      ).toThrow(/non-negative number/i);
     });
 
     it('rejects duplicate participants in any split mode', () => {
