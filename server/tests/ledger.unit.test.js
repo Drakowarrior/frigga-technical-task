@@ -47,9 +47,7 @@ describe('Ledger Algorithms Unit Tests', () => {
       });
 
       expect(splits.map((s) => s.amount)).toEqual([
-        333_333_333_334,
-        333_333_333_334,
-        333_333_333_333,
+        333_333_333_334, 333_333_333_334, 333_333_333_333,
       ]);
       expect(splits.reduce((sum, s) => sum + s.amount, 0)).toBe(1_000_000_000_001);
     });
