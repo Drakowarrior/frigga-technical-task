@@ -23,12 +23,18 @@ const duplicateFreeIds = (getId, getPath) => (items, context) => {
   });
 };
 
-const participantsSchema = z
-  .array(objectIdSchema)
-  .superRefine(duplicateFreeIds((user) => user, (index) => [index]));
-const splitsSchema = z
-  .array(splitInputSchema)
-  .superRefine(duplicateFreeIds((split) => split.user, (index) => [index, 'user']));
+const participantsSchema = z.array(objectIdSchema).superRefine(
+  duplicateFreeIds(
+    (user) => user,
+    (index) => [index]
+  )
+);
+const splitsSchema = z.array(splitInputSchema).superRefine(
+  duplicateFreeIds(
+    (split) => split.user,
+    (index) => [index, 'user']
+  )
+);
 
 export const createExpenseSchema = z.object({
   title: z
