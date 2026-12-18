@@ -113,6 +113,68 @@ describe('Expenses, Settlements, Balances, Summary & Activity APIs', () => {
     expect(hugeRes.body.success).toBe(false);
   });
 
+  it('validates expense amount, title, and split participant boundaries', async () => {
+    const { group, aarav, priya } = await setupGroupWithThreeMembers();
+    const expensesUrl = `/api/groups/${group._id}/expenses`;
+    const baseExpense = {
+      title: 'Boundary expense',
+      amount: 1,
+      paidBy: aarav.user._id,
+      splitType: 'equal',
+    };
+
+    const minimumAmount = await aarav.agent.post(expensesUrl).send(baseExpense);
+    expect(minimumAmount.status).toBe(201);
+
+    const maximumAmount = await aarav.agent.post(expensesUrl).send({
+      ...baseExpense,
+      title: 'x'.repeat(120),
+      amount: 1_000_000_000,
+    });
+    expect(maximumAmount.status).toBe(201);
+
+    for (const amount of [0, -1, 1.5, 1_000_000_001]) {
+      const response = await aarav.agent.post(expensesUrl).send({ ...baseExpense, amount });
+      expect(response.status).toBe(400);
+    }
+
+    for (const title of ['', '   ', 'x'.repeat(121)]) {
+      const response = await aarav.agent.post(expensesUrl).send({ ...baseExpense, title });
+      expect(response.status).toBe(400);
+    }
+
+    const duplicateEqualParticipants = await aarav.agent.post(expensesUrl).send({
+      ...baseExpense,
+      participants: [aarav.user._id, aarav.user._id],
+    });
+    expect(duplicateEqualParticipants.status).toBe(400);
+
+    const duplicateExactSplitUsers = await aarav.agent.post(expensesUrl).send({
+      ...baseExpense,
+      splitType: 'exact',
+      splits: [
+        { user: aarav.user._id, amount: 1 },
+        { user: aarav.user._id, amount: 0 },
+      ],
+    });
+    expect(duplicateExactSplitUsers.status).toBe(400);
+
+    const duplicatePercentageSplitUsers = await aarav.agent.post(expensesUrl).send({
+      ...baseExpense,
+      splitType: 'percentage',
+      splits: [
+        { user: aarav.user._id, percentage: 50 },
+        { user: aarav.user._id, percentage: 50 },
+      ],
+    });
+    expect(duplicatePercentageSplitUsers.status).toBe(400);
+
+    const updateDuplicateParticipants = await aarav.agent
+      .patch(`${expensesUrl}/${minimumAmount.body.data.expense._id}`)
+      .send({ participants: [aarav.user._id, priya.user._id, priya.user._id] });
+    expect(updateDuplicateParticipants.status).toBe(400);
+  });
+
   it('enforces creator-only edit and delete on expenses', async () => {
     const { group, aarav, priya } = await setupGroupWithThreeMembers();
 

@@ -8,6 +8,28 @@ const splitInputSchema = z.object({
   percentage: z.number().min(0).max(100).optional(),
 });
 
+const duplicateFreeIds = (getId, getPath) => (items, context) => {
+  const seen = new Set();
+  items.forEach((item, index) => {
+    const id = getId(item).toLowerCase();
+    if (seen.has(id)) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Duplicate participants are not allowed in a split',
+        path: getPath(index),
+      });
+    }
+    seen.add(id);
+  });
+};
+
+const participantsSchema = z
+  .array(objectIdSchema)
+  .superRefine(duplicateFreeIds((user) => user, (index) => [index]));
+const splitsSchema = z
+  .array(splitInputSchema)
+  .superRefine(duplicateFreeIds((split) => split.user, (index) => [index, 'user']));
+
 export const createExpenseSchema = z.object({
   title: z
     .string({ required_error: 'Title is required' })
@@ -24,8 +46,8 @@ export const createExpenseSchema = z.object({
   date: z.coerce.date().optional(),
   note: z.string().trim().max(300, 'Note cannot exceed 300 characters').optional().default(''),
   splitType: z.enum(SPLIT_TYPES).default('equal'),
-  participants: z.array(objectIdSchema).optional(),
-  splits: z.array(splitInputSchema).optional(),
+  participants: participantsSchema.optional(),
+  splits: splitsSchema.optional(),
 });
 
 export const updateExpenseSchema = z
@@ -47,8 +69,8 @@ export const updateExpenseSchema = z
     date: z.coerce.date().optional(),
     note: z.string().trim().max(300, 'Note cannot exceed 300 characters').optional(),
     splitType: z.enum(SPLIT_TYPES).optional(),
-    participants: z.array(objectIdSchema).optional(),
-    splits: z.array(splitInputSchema).optional(),
+    participants: participantsSchema.optional(),
+    splits: splitsSchema.optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided for update',

@@ -407,48 +407,50 @@ Audited with Playwright (`node client/scripts/responsive-audit.mjs`) across **10
 
 ## 11. AI Development Experience (Code0)
 
-> _Template: replace the placeholders below with your actual Code0 workflow, prompts, and verification notes._
+I used Code0 inside VS Code on the finished project, alongside Antigravity (which I used to scaffold and build). Code0 ran in an approval mode: it could explore and explain the repo freely, but had to submit a plan that I approved before it could change code, and each approved plan became tracked tasks verified with `npm run test:server`. It was good at tracing code and finding existing behaviour. It was weaker at knowing what the repo already covered, so I reviewed every plan and result before accepting it.
 
-[Describe in 3–5 sentences how you used Code0 alongside your editor, terminal, and tests while building KhataMate, and your overall experience.]
+### Task 1: Understanding the settle-up algorithm (read-only)
 
-### Task 1: Understanding the settle-up algorithm
+- **What I asked Code0:** `"Explain how simplifyDebts works in this repo, step by step. Use this example: A is owed 500, B owes 200, C owes 300. Which file is it in, what does it return, and what edge cases might it not handle?"`
+- **What it produced:** Located `simplifyDebts` in `server/src/services/ledger.service.js`, explained partitioning into creditors and debtors, sorting, and a two-pointer settlement pass, traced the example to `C` pays `A` `300` and `B` pays `A` `200` (2 transactions), and listed edge cases: input balances not summing to zero, floating-point amounts, and greedy matching not being guaranteed globally minimal.
+- **What I verified myself:** [MISSING: ask Karan]
+- **Outcome:** [MISSING: ask Karan]
 
-- **What I asked Code0:** `"<paste your real prompt>"`
-- **What Code0 produced:** _[Summary of what Code0 generated or explained.]_
-- **What I verified myself:** _[How you checked the logic, edge cases, or complexity.]_
-- **Outcome:** _[Final result in your codebase.]_
+### Task 2: Understanding `computeSplits` and remainder paise (read-only)
 
-### Task 2: Debugging a rounding issue in percent splits
+- **What I asked Code0:** `"Explain how computeSplits handles equal, exact and percent splits in this repo. Show me exactly what happens when 100 rupees (10000 paise) is split equally between 3 people, and who gets the extra paise."`
+- **What it produced:** Explained the three split modes (`equal`, `exact`, `percentage`) in `server/src/services/ledger.service.js` and showed that equal split uses `Math.floor(amount / count)` plus one extra paise to the first participants in sorted user-ID order, so `10000` across `3` people gives `3334`, `3333`, `3333`. It also pointed to the existing unit test for the same rule in `server/tests/ledger.unit.test.js`.
+- **What I verified myself:** [MISSING: ask Karan]
+- **Outcome:** [MISSING: ask Karan]
 
-- **What I asked Code0:** `"<paste your real prompt>"`
-- **What Code0 produced:** _[Summary of the fix or diagnosis.]_
-- **What I verified myself:** _[Tests or manual checks you ran.]_
-- **Outcome:** _[Final result.]_
+### Task 3: Planning and adding edge-case tests for `computeSplits`
 
-### Task 3: Generating edge-case tests for computeSplits
+- **What I asked Code0:** `"Review the existing tests for computeSplits. Plan additional edge-case tests (for example 1 paise split 3 ways, percentages that do not sum to 100, a single participant, very large amounts). Show me the plan first."`
+- **What it produced:** Submitted a written plan that I approved, then added tests in `server/tests/ledger.unit.test.js`. The first batch added the 1-paise split across 3 people; a second reviewed plan added boundary tests for equal, exact, and percentage splits (missing or duplicate participants, negative or non-integer amounts, invalid percentages, floating-point totals).
+- **What I verified myself:** Ran `npm run test:server` after each step and reviewed the tests; [MISSING: ask Karan]
+- **Outcome:** The server suite ran with all tests passing (`5` suites, `42` tests passing on `main`).
 
-- **What I asked Code0:** `"<paste your real prompt>"`
-- **What Code0 produced:** _[Summary of test cases.]_
-- **What I verified myself:** _[Assertions or edge cases you added/adjusted.]_
-- **Outcome:** _[Final result.]_
+### Task 4: Tightening expense validation (Zod)
 
-### Task 4: Refactoring a controller into a service
+- **What I asked Code0:** `"Find the Zod schema used when creating an expense. Plan stricter validation for amount (positive integer paise, sensible maximum), title length, and split participants (no duplicates). Show me the plan first."`
+- **What it produced:** Found `createExpenseSchema` in `server/src/validators/expense.validator.js` and reported that `amount` (positive integer, max `1,000,000,000` paise via `MAX_AMOUNT_PAISE`) and `title` (`1–120` characters) were already enforced. It added duplicate-participant rejection (`duplicateFreeIds` in `participantsSchema` and `splitsSchema`) in Zod for create and update across `equal`, `exact`, and `percentage` splits, plus API tests in `server/tests/expense-settlement.test.js`.
+- **What I verified myself:** [MISSING: ask Karan]
+- **Outcome:** Duplicate participants are now rejected earlier by Zod validation with `400`; existing amount and title limits remain unchanged.
 
-- **What I asked Code0:** `"<paste your real prompt>"`
-- **What Code0 produced:** _[Summary of refactored files.]_
-- **What I verified myself:** _[Integration tests or code review checks.]_
-- **Outcome:** _[Final result.]_
+### Task 5: Reviewing expense edit and delete authorization
 
-### Task 5: Tightening a Zod validation schema
-
-- **What I asked Code0:** `"<paste your real prompt>"`
-- **What Code0 produced:** _[Summary of schema rules.]_
-- **What I verified myself:** _[Invalid payload checks you ran.]_
-- **Outcome:** _[Final result.]_
+- **What I asked Code0:** `"Review the expense edit and delete routes for authorization gaps, such as a user who is not the creator or not a group member. List any issues you find with file and line."`
+- **What it produced:** A read-only review by a helper agent that found no authorization gaps. It cited the group membership guard (`getGroupByIdForMember` in `server/src/services/group.service.js`) and creator checks (`updateExpense` and `deleteExpense` in `server/src/services/expense.service.js`, wired in `server/src/routes/group.routes.js`), along with the existing test where a non-creator member is denied edit and delete in `server/tests/expense-settlement.test.js`.
+- **What I verified myself:** [MISSING: ask Karan]
+- **Outcome:** No code change needed; confidence in the authorization path.
 
 ### Where Code0 was wrong or incomplete, and how I caught it
 
-_[Describe 1–2 concrete instances where Code0 missed an edge case, config detail, or UI nuance, and how your own testing or review caught and fixed it.]_
+- Its first test plan proposed tests that already existed (percentages not summing to 100, a single-participant equal split) and listed 6 tasks while saying 7 tests. I noticed this when I compared the plan to `server/tests/ledger.unit.test.js`; Code0 then rewrote the plan to cover only the real gaps.
+- Its first plan submission failed with a validation error (no work item open) and its plan was flagged for missing a Context section and verification commands; it revised and resubmitted.
+- While I asked for one task only, it started the next task by mistake and said so.
+- The free model hit its daily request limit mid-run and Copilot reported not authenticated; I resumed after that.
+- Its "stricter validation" plan turned out to be mostly already implemented; the real gap was duplicate participants.
 
 ---
 
